@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore "AICodeReviewerAgent.csproj"
+
+      - name: Build
+        run: dotnet build "AICodeReviewerAgent.csproj" --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test "AICodeReviewerAgent.csproj" --configuration Release --no-build --verbosity minimal
+
+      - name: Run format check
+        run: dotnet format --verify-no-changes --severity warning
